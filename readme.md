@@ -11,7 +11,7 @@ This is a client library only. It does not implement an Arrow Flight server.
 ## Installation
 
 ```sh
-npm install arrow-flight-client apache-arrow@^21.1.0
+npm install arrow-flight-client
 ```
 
 The application and client must resolve the same `apache-arrow` runtime instance. This keeps Arrow `Table`, `RecordBatch`, schema, and IPC writer class identities consistent; unsupported or duplicated major versions are not a compatible transport boundary.
