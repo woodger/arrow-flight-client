@@ -1,6 +1,6 @@
 {
   "name": "arrow-flight-client",
-  "version": "0.0.18",
+  "version": "0.0.19",
   "description": "Apache Arrow Flight Client for Node.js",
   "keywords": [
     "apache-arrow",
@@ -28,7 +28,7 @@
   "bugs": {
     "url": "https://github.com/woodger/arrow-flight-client/issues"
   },
-  "homepage": "https://github.com/woodger/arrow-flight-client#readme",
+  "homepage": "https://woodger.org/arrow-flight-client",
   "engines": {
     "node": ">=16.9.0"
   },
@@ -42,8 +42,7 @@
     "prepack": "tsc",
     "test": "fwa --prune",
     "lint": "oxlint src",
-    "generate:proto": "node dist/cli/index.js generate proto",
-    "test:pyarrow": "node dist/cli/index.js test pyarrow"
+    "cli": "node dist/cli/index.js"
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.14.1",
@@ -58,10 +57,10 @@
     "@types/node": "^26.5.0",
     "apache-arrow": "^21.1.0",
     "fwa": "^2.1.4",
-    "oxlint": "1.82.0",
+    "oxlint": "1.96.0",
     "oxlint-tsgolint": "^7.0.2001",
-    "protoc": "36.0.0",
-    "ts-proto": "2.12.3",
+    "protoc": "36.2.0",
+    "ts-proto": "2.23.11",
     "typescript": "7.0.2"
   },
   "allowScripts": {

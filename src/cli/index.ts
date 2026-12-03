@@ -12,42 +12,23 @@
  */
 
 import { spawn } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { constants as osConstants } from 'node:os';
 import { resolve } from 'node:path';
+import { generateProto } from './generate-proto';
 
 const projectRoot = resolve(__dirname, '../..');
-const requireFromCli = createRequire(__filename);
 const usage = [
   'Usage:',
-  '  node dist/cli/index.js generate proto',
-  '  node dist/cli/index.js test pyarrow'
+  '  npm run cli -- generate proto',
+  '  npm run cli -- test pyarrow'
 ].join('\n');
 
 async function runCli(args: readonly string[]): Promise<number> {
   const command = args.join(' ');
 
   switch (command) {
-    case 'generate proto': {
-      const protocScript = requireFromCli.resolve('protoc/protoc.cjs');
-      const tsProtoPlugin = resolve(
-        projectRoot,
-        'node_modules',
-        '.bin',
-        process.platform === 'win32'
-          ? 'protoc-gen-ts_proto.cmd'
-          : 'protoc-gen-ts_proto'
-      );
-
-      return runProcess(process.execPath, [
-        protocScript,
-        '--proto_path=contracts',
-        `--plugin=protoc-gen-ts_proto=${tsProtoPlugin}`,
-        '--ts_proto_out=src/generated',
-        '--ts_proto_opt=outputServices=nice-grpc,outputServices=generic-definitions,useExactTypes=false,env=node,esModuleInterop=true',
-        'contracts/Flight.proto'
-      ]);
-    }
+    case 'generate proto':
+      return generateProto(projectRoot, runProcess);
     case 'test pyarrow':
       return runProcess(process.execPath, [
         '--test',

@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.0.19] - 2026-12-03
+
+### Changed
+
+- Updated the npm package homepage to the [project website](https://woodger.org/arrow-flight-client).
+- Moved Protobuf generation and the PyArrow suite to `npm run cli -- generate proto` and `npm run cli -- test pyarrow`.
+- Updated the locked npm dependencies and regenerated the Flight bindings with `protoc` 36.2.0 and `ts-proto` 2.23.11.
+- The generated Flight JSON codecs now serialize non-finite floating-point values as ProtoJSON strings.
+- Updated the live interoperability suite to PyArrow 26.0.1, which requires Python 3.11 or later.
+
+### Fixed
+
+- Enabled `DoPut` uploads from the ESM and CommonJS entry points of the installed Arrow peer dependency.
+- Rejected out-of-range 64-bit integers in ProtoJSON and normalized timestamps before the Unix epoch.
+- Preserved session option and error map keys as own properties throughout the Protobuf codecs.
+
+### Removed
+
+- Removed bundled Russian and Simplified Chinese translations. Documentation in both languages is available on the project website.
+
 ## [0.0.18] - 2026-10-03
 
 ### Fixed
@@ -210,7 +230,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Added Arrow table upload and download examples.
 - Added initial unit and mock integration tests.
 
-[Unreleased]: https://github.com/woodger/arrow-flight-client/compare/0.0.18...HEAD
+[Unreleased]: https://github.com/woodger/arrow-flight-client/compare/0.0.19...HEAD
+[0.0.19]: https://github.com/woodger/arrow-flight-client/compare/0.0.18...0.0.19
 [0.0.18]: https://github.com/woodger/arrow-flight-client/compare/0.0.17...0.0.18
 [0.0.17]: https://github.com/woodger/arrow-flight-client/compare/0.0.16...0.0.17
 [0.0.16]: https://github.com/woodger/arrow-flight-client/compare/0.0.15...0.0.16

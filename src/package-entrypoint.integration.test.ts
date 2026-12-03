@@ -9,7 +9,7 @@
  * This file must not repeat source facade assertions from index.test.ts.
  */
 
-import assert from 'node:assert/strict';
+import { strict as assert } from 'node:assert';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';

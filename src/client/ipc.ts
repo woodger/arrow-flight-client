@@ -9,15 +9,8 @@
  * This file must not create gRPC channels or expose generated types publicly.
  */
 
-import {
-  Message,
-  MessageReader,
-  RecordBatch,
-  Table,
-  tableToIPC,
-  util
-} from 'apache-arrow';
-import type { Schema } from 'apache-arrow';
+import * as arrow from 'apache-arrow';
+import type { Message, Schema, Table } from 'apache-arrow';
 import type {
   FlightData,
   FlightDescriptor as ProtocolFlightDescriptor
@@ -50,7 +43,7 @@ export async function* encodeFlightData(
     ipc: Uint8Array,
     includeSchema: boolean
   ): Iterable<FlightData> {
-    const reader = new MessageReader(ipc);
+    const reader = new arrow.MessageReader(ipc);
     let message = reader.readMessage();
 
     while (message) {
@@ -63,7 +56,7 @@ export async function* encodeFlightData(
         yield {
           flightDescriptor: firstMessage ? descriptor : undefined,
           // MessageReader removes stream framing; Flight expects the raw flatbuffer here.
-          dataHeader: Buffer.from(Message.encode(message)),
+          dataHeader: Buffer.from(arrow.Message.encode(message)),
           appMetadata: Buffer.alloc(0),
           dataBody: Buffer.from(
             body.buffer,
@@ -96,27 +89,88 @@ export async function* encodeFlightData(
     }
   };
 
-  const batches = source instanceof Table ? source.batches : source;
-  let schema = source instanceof Table ? source.schema : options.schema;
+  let esmArrow: typeof arrow | undefined;
+  let table: Table | undefined;
+
+  if (source instanceof arrow.Table) {
+    table = source;
+  }
+  else if ('batches' in source) {
+    esmArrow = await import('apache-arrow');
+
+    if (source instanceof esmArrow.Table) {
+      table = source;
+    }
+  }
+
+  const batches = table?.batches ?? source;
+  let schema = table?.schema ?? options.schema;
+  let convertedSchema: Schema | undefined;
   let batchCount = 0;
 
-  for await (const batch of batches) {
-    if (!(batch instanceof RecordBatch)) {
-      throw new TypeError('DoPut sources must contain Arrow RecordBatch values');
+  const runtimeForSchema = async (value: Schema) => {
+    const runtime = hasPrototype(value, arrow.Schema.prototype)
+      ? arrow
+      : (esmArrow ??= await import('apache-arrow'));
+
+    if (!hasPrototype(value, runtime.Schema.prototype)) {
+      throw new TypeError('DoPut requires a schema from the installed apache-arrow package');
     }
 
-    if (!schema) {
-      schema = batch.schema;
+    return runtime;
+  };
+
+  for await (const batch of batches) {
+    // Arrow can recognize objects from either module format with instanceof,
+    // but its IPC writer needs the runtime that created the batch.
+    let runtime = arrow;
+
+    if (!hasPrototype(batch, runtime.RecordBatch.prototype)) {
+      runtime = esmArrow ??= await import('apache-arrow');
+
+      if (!hasPrototype(batch, runtime.RecordBatch.prototype)) {
+        throw new TypeError('DoPut sources must contain Arrow RecordBatch values');
+      }
     }
-    else if (!util.compareSchemas(schema, batch.schema)) {
+
+    schema ??= batch.schema;
+    let writerSchema = schema;
+
+    if (!hasPrototype(schema, runtime.Schema.prototype)) {
+      if (!convertedSchema) {
+        const schemaRuntime = await runtimeForSchema(schema);
+        const ipc = schemaRuntime.tableToIPC(new schemaRuntime.Table(schema, []), 'stream');
+        const decodedSchema = new runtime.MessageReader(ipc).readSchema(true);
+
+        if (!decodedSchema) {
+          throw new FlightProtocolError('Could not convert the DoPut schema between Arrow runtimes');
+        }
+
+        convertedSchema = decodedSchema;
+      }
+
+      writerSchema = convertedSchema;
+    }
+
+    if (!runtime.util.compareSchemas(writerSchema, batch.schema)) {
       throw new FlightProtocolError('All DoPut record batches must use the same schema');
+    }
+
+    const firstBatch = batchCount === 0;
+    const usesBatchSchema = writerSchema === batch.schema;
+
+    if (firstBatch && !usesBatchSchema) {
+      // Emit the supplied schema separately so Arrow can write each batch
+      // with the schema and data type constructors it was created with.
+      const schemaTable = new runtime.Table(writerSchema, []);
+      yield* emitIpc(runtime.tableToIPC(schemaTable, 'stream'), true);
     }
 
     // Arrow JS exposes an IPC stream writer, but not a public Flight payload
     // encoder. Encode one batch at a time and omit repeated schema messages so
     // iterable uploads remain incremental.
-    const table = new Table(schema, [batch]);
-    yield* emitIpc(tableToIPC(table, 'stream'), batchCount === 0);
+    const batchTable = new runtime.Table(batch.schema, [batch]);
+    yield* emitIpc(runtime.tableToIPC(batchTable, 'stream'), firstBatch && usesBatchSchema);
     batchCount++;
   }
 
@@ -127,8 +181,15 @@ export async function* encodeFlightData(
       );
     }
 
-    yield* emitIpc(tableToIPC(new Table(schema, []), 'stream'), true);
+    const runtime = await runtimeForSchema(schema);
+    yield* emitIpc(runtime.tableToIPC(new runtime.Table(schema, []), 'stream'), true);
   }
+}
+
+function hasPrototype<T extends object>(value: unknown, prototype: T): value is T {
+  return typeof value === 'object'
+    && value !== null
+    && Object.prototype.isPrototypeOf.call(prototype, value);
 }
 
 export async function* decodeFlightData(
@@ -185,7 +246,7 @@ export function decodeFlightIpcMessage(
     return undefined;
   }
 
-  const ipcMessage = Message.decode(message.dataHeader);
+  const ipcMessage = arrow.Message.decode(message.dataHeader);
 
   if (ipcMessage.bodyLength !== message.dataBody.byteLength) {
     throw new FlightProtocolError(

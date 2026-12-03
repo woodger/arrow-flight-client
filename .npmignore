@@ -1,6 +1,5 @@
 node_modules/
 .venv/
-docs/policy/
 test/
 src/
 dist/cli/

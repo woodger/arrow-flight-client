@@ -1,10 +1,6 @@
 # Apache Arrow Flight Client for Node.js
 
-English | [Русский](https://github.com/woodger/arrow-flight-client/blob/main/docs/ru/readme.md) | [简体中文](https://github.com/woodger/arrow-flight-client/blob/main/docs/zh/readme.md)
-
 [![npm version](https://img.shields.io/npm/v/arrow-flight-client.svg)](https://www.npmjs.com/package/arrow-flight-client) [![node](https://img.shields.io/node/v/arrow-flight-client.svg)](https://www.npmjs.com/package/arrow-flight-client) [![types](https://img.shields.io/npm/types/arrow-flight-client.svg)](https://www.npmjs.com/package/arrow-flight-client) [![license](https://img.shields.io/npm/l/arrow-flight-client.svg)](LICENSE)
-
-> Experimental: the public API may change before `1.0.0`.
 
 A TypeScript client for the [Apache Arrow Flight protocol](https://arrow.apache.org/docs/format/Flight.html), built on `apache-arrow`, `nice-grpc`, and the official Flight protobuf contract.
 
@@ -12,21 +8,13 @@ The package provides a streaming Node.js API for Flight discovery, schemas, `DoG
 
 This is a client library only. It does not implement an Arrow Flight server.
 
-## Requirements
-
-- Node.js `>=16.9.0` for package consumers;
-- `apache-arrow@^21.1.0` as a direct peer dependency;
-- an Arrow Flight server for integration scenarios.
-
-Contributors need Node.js `^20.19.0 || >=22.12.0` because the development toolchain requires that range.
-
 ## Installation
 
 ```sh
-npm install arrow-flight-client apache-arrow@^21.1.0
+npm install arrow-flight-client
 ```
 
-The application and client must resolve the same `apache-arrow` runtime instance. This keeps Arrow `Table`, `RecordBatch`, schema, and IPC writer class identities consistent; unsupported or duplicated major versions are not a compatible transport boundary.
+The application and client must resolve the same installed `apache-arrow` peer dependency. `DoPut` accepts tables and record batches from either its CommonJS or ESM entry point.
 
 ## Quick Start
 
@@ -156,9 +144,11 @@ The API boundaries and intentional limitations are described in the [public API 
 - `Handshake` and `DoExchange` currently require `FlightClient.raw` and the caller owns `DoExchange` Arrow IPC framing;
 - endpoint location routing is not automatic; `DoGet` uses the current client;
 - transport failures are currently exposed as `nice-grpc` errors;
-- The live interoperability suite currently targets PyArrow 24 on Linux, not a multi-version server compatibility matrix.
+- The live interoperability suite currently targets PyArrow 26.0.1 on Linux, not a multi-version server compatibility matrix.
 
 ## Development
+
+The development toolchain requires Node.js `^20.19.0 || >=22.12.0`.
 
 Install the locked dependency tree with npm and run the repository checks:
 
@@ -178,25 +168,25 @@ npm run build
 After changing the contract, regenerate the bindings and rebuild:
 
 ```sh
-npm run generate:proto
+npm run cli -- generate proto
 npm run build
 ```
 
-The generation command uses the compiled repository CLI, the pinned project-local `ts-proto` generator and `protoc` compiler, and does not resolve a system compiler from `PATH`.
+The generation command uses the compiled repository CLI, the pinned project-local `ts-proto` generator and `protoc` compiler, and does not resolve a system compiler from `PATH`. It applies the project's integer, timestamp, and map fixes to the generated codecs.
 
 Tests run against compiled JavaScript, so run `npm run build` before `npm test` after changing TypeScript sources. Package publication invokes the build through `prepack`.
 
-The live Node-to-PyArrow suite is separate from the unit-test command. Install its pinned dependency in a virtual environment, build, and point the suite to that environment's Python interpreter:
+The live Node-to-PyArrow suite is separate from the unit-test command. Install its pinned dependency in a virtual environment with Python 3.11 or later. Build the project and point the suite to that environment's interpreter.
 
 ```sh
 PYARROW_VENV="$(mktemp -d)"
 python3 -m venv "$PYARROW_VENV"
 "$PYARROW_VENV/bin/python" -m pip install -r test/pyarrow/requirements.txt
 npm run build
-PYTHON="$PYARROW_VENV/bin/python" npm run test:pyarrow
+PYTHON="$PYARROW_VENV/bin/python" npm run cli -- test pyarrow
 ```
 
-The Flight protocol source is [`contracts/Flight.proto`](./contracts/Flight.proto). [`src/generated/Flight.ts`](https://github.com/woodger/arrow-flight-client/blob/0.0.18/src/generated/Flight.ts) is generated code and must not be edited manually. Development and review rules are documented in the [project policies](https://github.com/woodger/arrow-flight-client/blob/main/docs/policy/index.md), and release history is maintained in the [changelog](./CHANGELOG.md).
+The Flight protocol source is [`contracts/Flight.proto`](./contracts/Flight.proto). [`src/generated/Flight.ts`](https://github.com/woodger/arrow-flight-client/blob/0.0.19/src/generated/Flight.ts) is generated code and must not be edited manually. Release history is maintained in the [changelog](./CHANGELOG.md).
 
 ## Disclaimer
 

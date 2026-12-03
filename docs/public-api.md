@@ -1,10 +1,8 @@
 # Public API Design
 
-English | [Русский](ru/public-api.md) | [简体中文](zh/public-api.md)
-
 > Type: Design. This document records the boundary and stability decisions for the Node.js Arrow Flight client.
 
-The package entrypoint map is defined by [`package.json`](../package.json). The root source surface and its curated low-level protocol namespace are [`src/index.ts`](https://github.com/woodger/arrow-flight-client/blob/0.0.18/src/index.ts) and [`src/flight-protocol.ts`](https://github.com/woodger/arrow-flight-client/blob/0.0.18/src/flight-protocol.ts). Observable stream behavior is protected by tests colocated with [`src/client/`](https://github.com/woodger/arrow-flight-client/tree/0.0.18/src/client), while the wire contract remains [`contracts/Flight.proto`](../contracts/Flight.proto).
+The package entrypoint map is defined by [`package.json`](../package.json). The root source surface and its curated low-level protocol namespace are [`src/index.ts`](https://github.com/woodger/arrow-flight-client/blob/0.0.19/src/index.ts) and [`src/flight-protocol.ts`](https://github.com/woodger/arrow-flight-client/blob/0.0.19/src/flight-protocol.ts). Observable stream behavior is protected by tests colocated with [`src/client/`](https://github.com/woodger/arrow-flight-client/tree/0.0.19/src/client), while the wire contract remains [`contracts/Flight.proto`](../contracts/Flight.proto).
 
 ## API Boundary
 
@@ -37,7 +35,7 @@ Generated nested names use curated aliases:
 
 The former `FlightGrpcClient` alias and generated `FlightServiceClient` type both become `flightProtocol.FlightRawClient`. `flightProtocol.FlightProtocolInput<T>` provides the recursive request shape accepted by that client and the curated codecs. Generator helpers and server implementation types have no public replacement.
 
-`apache-arrow@^21.1.0` is a required peer dependency. The application and client must resolve one runtime instance because Arrow tables, record batches, schemas, and IPC writers rely on runtime class identity. Values from a second physical copy or unsupported major version are not a compatible public input.
+`apache-arrow@^21.1.0` is a required peer dependency. The application and client must resolve the same physical installation. `DoPut` supports inputs from both entry points of that installation and selects the IPC writer that matches each batch. Downloaded tables and record batches use the client's CommonJS entry point.
 
 ## Streaming Model
 

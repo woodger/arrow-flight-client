@@ -1,13 +1,11 @@
 # Guides
 
-English | [Русский](../ru/guides/index.md) | [简体中文](../zh/guides/index.md)
-
 These consumer guides explain common `arrow-flight-client` scenarios with copyable TypeScript snippets. They are documentation, not self-contained runnable example projects. The snippets assume an Arrow Flight server listening on `localhost:8815`.
 
-Install the client and its required Arrow peer dependency:
+Install the client with npm.
 
 ```sh
-npm install arrow-flight-client apache-arrow@^21.1.0
+npm install arrow-flight-client
 ```
 
 The package does not include a Flight server. Descriptors, tickets, actions, and authentication are application-defined, so adapt those values to the server you are using. See also the [authentication guide](./authentication.md).
