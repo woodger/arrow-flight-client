@@ -35,7 +35,7 @@ Generated nested names use curated aliases:
 
 The former `FlightGrpcClient` alias and generated `FlightServiceClient` type both become `flightProtocol.FlightRawClient`. `flightProtocol.FlightProtocolInput<T>` provides the recursive request shape accepted by that client and the curated codecs. Generator helpers and server implementation types have no public replacement.
 
-`apache-arrow@^21.1.0` is a required peer dependency. The application and client must resolve one runtime instance because Arrow tables, record batches, schemas, and IPC writers rely on runtime class identity. Values from a second physical copy or unsupported major version are not a compatible public input.
+`apache-arrow@^21.1.0` is a required peer dependency. The application and client must resolve the same physical installation. `DoPut` supports inputs from both entry points of that installation and selects the IPC writer that matches each batch. Downloaded tables and record batches use the client's CommonJS entry point.
 
 ## Streaming Model
 

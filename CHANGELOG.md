@@ -13,6 +13,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The generated Flight JSON codecs now serialize non-finite floating-point values as ProtoJSON strings.
 - Updated the live interoperability suite to PyArrow 26.0.1, which requires Python 3.11 or later.
 
+### Fixed
+
+- Enabled `DoPut` uploads from the ESM and CommonJS entry points of the installed Arrow peer dependency.
+- Rejected out-of-range 64-bit integers in ProtoJSON and normalized timestamps before the Unix epoch.
+- Preserved session option and error map keys as own properties throughout the Protobuf codecs.
+
 ### Removed
 
 - Removed bundled Russian and Simplified Chinese translations. Documentation in both languages is available on the project website.

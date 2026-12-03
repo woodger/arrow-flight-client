@@ -1,6 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { BinaryReader } from '@bufbuild/protobuf/wire';
 import * as flightProtocol from './flight-protocol';
+import { Timestamp } from './generated/google/protobuf/timestamp';
 
 describe('Flight protocol facade', () => {
   test('exposes the curated runtime values', () => {
@@ -59,14 +61,38 @@ describe('Flight protocol facade', () => {
     assert.strictEqual(decoded.payload.toString(), 'credentials');
   });
 
-  test('preserves special session option keys when decoding JSON', () => {
-    const message = flightProtocol.GetSessionOptionsResult.fromJSON(
-      JSON.parse('{"sessionOptions":{"__proto__":{"stringValue":"value"}}}') as unknown
-    );
+  test('preserves special session option keys across codecs', () => {
+    const codec = flightProtocol.GetSessionOptionsResult;
+    const json = JSON.parse('{"sessionOptions":{"__proto__":{"stringValue":"value"}}}') as unknown;
+    const message = codec.fromJSON(json);
+    const recreated = codec.create(message);
+    const decoded = codec.decode(codec.encode(recreated).finish());
 
     assert.deepStrictEqual(Object.keys(message.sessionOptions), ['__proto__']);
     assert.strictEqual(message.sessionOptions['__proto__']?.stringValue, 'value');
     assert.strictEqual(Object.getPrototypeOf(message.sessionOptions), Object.prototype);
+    assert.deepStrictEqual(decoded, message);
+    assert.deepStrictEqual(codec.toJSON(decoded), json);
+  });
+
+  test('rejects out-of-range 64-bit integers in protobuf JSON', () => {
+    const { SessionOptionValue, FlightInfo } = flightProtocol;
+
+    assert.strictEqual(
+      SessionOptionValue.fromJSON({ int64Value: '9007199254740991' }).int64Value,
+      Number.MAX_SAFE_INTEGER
+    );
+    assert.throws(() => SessionOptionValue.fromJSON({ int64Value: '9007199254740993' }), /SAFE_INTEGER/);
+    assert.throws(() => FlightInfo.fromJSON({ total_bytes: '-9007199254740993' }), /SAFE_INTEGER/);
+  });
+
+  test('encodes pre-epoch dates with non-negative timestamp nanos', () => {
+    const { FlightEndpoint } = flightProtocol;
+    const endpoint = FlightEndpoint.create({ expirationTime: new Date(-1) });
+    const reader = new BinaryReader(FlightEndpoint.encode(endpoint).finish());
+
+    assert.strictEqual(reader.uint32(), 26);
+    assert.deepStrictEqual(Timestamp.decode(reader.bytes()), { seconds: -1, nanos: 999_000_000 });
   });
 
   test('accepts protocol field names when decoding JSON', () => {

@@ -14,7 +14,7 @@ This is a client library only. It does not implement an Arrow Flight server.
 npm install arrow-flight-client
 ```
 
-The application and client must resolve the same `apache-arrow` runtime instance. This keeps Arrow `Table`, `RecordBatch`, schema, and IPC writer class identities consistent; unsupported or duplicated major versions are not a compatible transport boundary.
+The application and client must resolve the same installed `apache-arrow` peer dependency. `DoPut` accepts tables and record batches from either its CommonJS or ESM entry point.
 
 ## Quick Start
 
@@ -172,7 +172,7 @@ npm run cli -- generate proto
 npm run build
 ```
 
-The generation command uses the compiled repository CLI, the pinned project-local `ts-proto` generator and `protoc` compiler, and does not resolve a system compiler from `PATH`.
+The generation command uses the compiled repository CLI, the pinned project-local `ts-proto` generator and `protoc` compiler, and does not resolve a system compiler from `PATH`. It applies the project's integer, timestamp, and map fixes to the generated codecs.
 
 Tests run against compiled JavaScript, so run `npm run build` before `npm test` after changing TypeScript sources. Package publication invokes the build through `prepack`.
 

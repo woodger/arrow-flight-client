@@ -4,7 +4,8 @@ import {
   Message,
   RecordBatchReader,
   Table,
-  tableFromArrays
+  tableFromArrays,
+  tableFromIPC
 } from 'apache-arrow';
 import type { Float64 } from 'apache-arrow';
 import { decodeFlightData, encodeFlightData, FlightProtocolError } from './ipc';
@@ -41,6 +42,34 @@ describe('Flight IPC adapter', () => {
 
     const actual = new Table(reader.schema, batches);
     assert.deepStrictEqual(actual.toArray(), expected.toArray());
+  });
+
+  test('encodes tables from the Arrow ESM entry point', async () => {
+    const arrowEsm = await import('apache-arrow');
+    const source = arrowEsm.tableFromArrays({ id: [1, 2], name: ['one', 'two'] });
+    const messages = encodeFlightData(encodeDescriptor(pathDescriptor('esm')), source);
+    const table = await tableFromIPC(decodeFlightData(messages, () => undefined));
+
+    assert.notStrictEqual(arrowEsm.Table, Table);
+    assert.deepStrictEqual(table.getChild('name')?.toArray(), ['one', 'two']);
+    assert.deepStrictEqual(Array.from(table.getChild('id') ?? []), [1, 2]);
+  });
+
+  test('preserves the supplied schema when batches use both Arrow entry points', async () => {
+    const arrowEsm = await import('apache-arrow');
+    const commonTable = tableFromArrays({ id: [1, 2] });
+    const esmTable = arrowEsm.tableFromArrays({ id: [3, 4] });
+    commonTable.schema.metadata.set('source', 'test');
+    const messages = encodeFlightData(
+      encodeDescriptor(pathDescriptor('mixed')),
+      asAsync([...esmTable.batches, ...commonTable.batches]),
+      { schema: commonTable.schema }
+    );
+    const table = await tableFromIPC(decodeFlightData(messages, () => undefined));
+
+    assert.strictEqual(table.schema.metadata.get('source'), 'test');
+    assert.deepStrictEqual(table.batches.map(({ numRows }) => numRows), [2, 2]);
+    assert.deepStrictEqual(Array.from(table.getChild('id') ?? []), [3, 4, 1, 2]);
   });
 
   test('rejects a body whose size differs from its IPC header', async () => {
@@ -174,8 +203,9 @@ describe('Flight IPC adapter', () => {
     )));
   });
 
-  test('writes the provided schema for an empty iterable', async () => {
-    const table = tableFromArrays({ id: [1] });
+  test('writes an Arrow ESM schema for an empty iterable', async () => {
+    const arrowEsm = await import('apache-arrow');
+    const table = arrowEsm.tableFromArrays({ id: [1] });
     const messages: FlightData[] = [];
 
     for await (const message of encodeFlightData(

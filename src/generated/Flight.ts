@@ -732,9 +732,9 @@ export const HandshakeRequest: MessageFns<HandshakeRequest> = {
   fromJSON(object: any): HandshakeRequest {
     return {
       protocolVersion: isSet(object.protocolVersion)
-        ? globalThis.Number(object.protocolVersion)
+        ? longToNumber(object.protocolVersion)
         : isSet(object.protocol_version)
-        ? globalThis.Number(object.protocol_version)
+        ? longToNumber(object.protocol_version)
         : 0,
       payload: isSet(object.payload) ? Buffer.from(bytesFromBase64(object.payload)) : Buffer.alloc(0),
     };
@@ -821,9 +821,9 @@ export const HandshakeResponse: MessageFns<HandshakeResponse> = {
   fromJSON(object: any): HandshakeResponse {
     return {
       protocolVersion: isSet(object.protocolVersion)
-        ? globalThis.Number(object.protocolVersion)
+        ? longToNumber(object.protocolVersion)
         : isSet(object.protocol_version)
-        ? globalThis.Number(object.protocol_version)
+        ? longToNumber(object.protocol_version)
         : 0,
       payload: isSet(object.payload) ? Buffer.from(bytesFromBase64(object.payload)) : Buffer.alloc(0),
     };
@@ -1591,14 +1591,14 @@ export const FlightInfo: MessageFns<FlightInfo> = {
         ? object.endpoint.map((e: any) => FlightEndpoint.fromJSON(e))
         : [],
       totalRecords: isSet(object.totalRecords)
-        ? globalThis.Number(object.totalRecords)
+        ? longToNumber(object.totalRecords)
         : isSet(object.total_records)
-        ? globalThis.Number(object.total_records)
+        ? longToNumber(object.total_records)
         : 0,
       totalBytes: isSet(object.totalBytes)
-        ? globalThis.Number(object.totalBytes)
+        ? longToNumber(object.totalBytes)
         : isSet(object.total_bytes)
-        ? globalThis.Number(object.total_bytes)
+        ? longToNumber(object.total_bytes)
         : 0,
       ordered: isSet(object.ordered) ? globalThis.Boolean(object.ordered) : false,
       appMetadata: isSet(object.appMetadata)
@@ -2569,9 +2569,9 @@ export const SessionOptionValue: MessageFns<SessionOptionValue> = {
         ? globalThis.Boolean(object.bool_value)
         : undefined,
       int64Value: isSet(object.int64Value)
-        ? globalThis.Number(object.int64Value)
+        ? longToNumber(object.int64Value)
         : isSet(object.int64_value)
-        ? globalThis.Number(object.int64_value)
+        ? longToNumber(object.int64_value)
         : undefined,
       doubleValue: isSet(object.doubleValue)
         ? globalThis.Number(object.doubleValue)
@@ -2723,7 +2723,7 @@ export const SetSessionOptionsRequest: MessageFns<SetSessionOptionsRequest> = {
 
             const entry1 = SetSessionOptionsRequest_SessionOptionsEntry.decode(reader, reader.uint32());
             if (entry1.value !== undefined) {
-              message.sessionOptions[entry1.key] = entry1.value;
+              setMapEntry(message.sessionOptions, entry1.key, entry1.value);
             }
             continue;
           }
@@ -2778,7 +2778,7 @@ export const SetSessionOptionsRequest: MessageFns<SetSessionOptionsRequest> = {
       if (entries.length > 0) {
         obj.sessionOptions = {};
         entries.forEach(([k, v]) => {
-          obj.sessionOptions[k] = SessionOptionValue.toJSON(v);
+          setMapEntry(obj.sessionOptions, k, SessionOptionValue.toJSON(v));
         });
       }
     }
@@ -2793,7 +2793,7 @@ export const SetSessionOptionsRequest: MessageFns<SetSessionOptionsRequest> = {
     message.sessionOptions = (globalThis.Object.entries(object.sessionOptions ?? {}) as [string, SessionOptionValue][])
       .reduce((acc: { [key: string]: SessionOptionValue }, [key, value]: [string, SessionOptionValue]) => {
         if (value !== undefined) {
-          acc[key] = SessionOptionValue.fromPartial(value);
+          setMapEntry(acc, key, SessionOptionValue.fromPartial(value));
         }
         return acc;
       }, {});
@@ -2927,7 +2927,7 @@ export const SetSessionOptionsResult: MessageFns<SetSessionOptionsResult> = {
 
             const entry1 = SetSessionOptionsResult_ErrorsEntry.decode(reader, reader.uint32());
             if (entry1.value !== undefined) {
-              message.errors[entry1.key] = entry1.value;
+              setMapEntry(message.errors, entry1.key, entry1.value);
             }
             continue;
           }
@@ -2969,7 +2969,7 @@ export const SetSessionOptionsResult: MessageFns<SetSessionOptionsResult> = {
       if (entries.length > 0) {
         obj.errors = {};
         entries.forEach(([k, v]) => {
-          obj.errors[k] = SetSessionOptionsResult_Error.toJSON(v);
+          setMapEntry(obj.errors, k, SetSessionOptionsResult_Error.toJSON(v));
         });
       }
     }
@@ -2988,7 +2988,7 @@ export const SetSessionOptionsResult: MessageFns<SetSessionOptionsResult> = {
           [key, value]: [string, SetSessionOptionsResult_Error],
         ) => {
           if (value !== undefined) {
-            acc[key] = SetSessionOptionsResult_Error.fromPartial(value);
+            setMapEntry(acc, key, SetSessionOptionsResult_Error.fromPartial(value));
           }
           return acc;
         },
@@ -3236,7 +3236,7 @@ export const GetSessionOptionsResult: MessageFns<GetSessionOptionsResult> = {
 
             const entry1 = GetSessionOptionsResult_SessionOptionsEntry.decode(reader, reader.uint32());
             if (entry1.value !== undefined) {
-              message.sessionOptions[entry1.key] = entry1.value;
+              setMapEntry(message.sessionOptions, entry1.key, entry1.value);
             }
             continue;
           }
@@ -3291,7 +3291,7 @@ export const GetSessionOptionsResult: MessageFns<GetSessionOptionsResult> = {
       if (entries.length > 0) {
         obj.sessionOptions = {};
         entries.forEach(([k, v]) => {
-          obj.sessionOptions[k] = SessionOptionValue.toJSON(v);
+          setMapEntry(obj.sessionOptions, k, SessionOptionValue.toJSON(v));
         });
       }
     }
@@ -3306,7 +3306,7 @@ export const GetSessionOptionsResult: MessageFns<GetSessionOptionsResult> = {
     message.sessionOptions = (globalThis.Object.entries(object.sessionOptions ?? {}) as [string, SessionOptionValue][])
       .reduce((acc: { [key: string]: SessionOptionValue }, [key, value]: [string, SessionOptionValue]) => {
         if (value !== undefined) {
-          acc[key] = SessionOptionValue.fromPartial(value);
+          setMapEntry(acc, key, SessionOptionValue.fromPartial(value));
         }
         return acc;
       }, {});
@@ -3960,8 +3960,9 @@ export type DeepPartial<T> = T extends Builtin ? T
   : Partial<T>;
 
 function toTimestamp(date: Date): Timestamp {
-  const seconds = Math.trunc(date.getTime() / 1_000);
-  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  const millis = date.getTime();
+  const seconds = Math.floor(millis / 1_000);
+  const nanos = (millis - seconds * 1_000) * 1_000_000;
   return { seconds, nanos };
 }
 
@@ -3981,8 +3982,8 @@ function fromJsonTimestamp(o: any): Date {
   }
 }
 
-function longToNumber(int64: { toString(): string }): number {
-  const num = globalThis.Number(int64.toString());
+function longToNumber(int64: unknown): number {
+  const num = globalThis.Number(int64);
   if (num > globalThis.Number.MAX_SAFE_INTEGER) {
     throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
   }
@@ -4009,4 +4010,13 @@ export interface MessageFns<T> {
   toJSON(message: T): unknown;
   create(base?: DeepPartial<T>): T;
   fromPartial(object: DeepPartial<T>): T;
+}
+
+function setMapEntry<T>(map: Record<string, T>, key: string, value: T): void {
+  globalThis.Object.defineProperty(map, key, {
+    value,
+    enumerable: true,
+    configurable: true,
+    writable: true,
+  });
 }
