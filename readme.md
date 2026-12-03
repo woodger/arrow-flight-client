@@ -2,8 +2,6 @@
 
 [![npm version](https://img.shields.io/npm/v/arrow-flight-client.svg)](https://www.npmjs.com/package/arrow-flight-client) [![node](https://img.shields.io/node/v/arrow-flight-client.svg)](https://www.npmjs.com/package/arrow-flight-client) [![types](https://img.shields.io/npm/types/arrow-flight-client.svg)](https://www.npmjs.com/package/arrow-flight-client) [![license](https://img.shields.io/npm/l/arrow-flight-client.svg)](LICENSE)
 
-> Experimental: the public API may change before `1.0.0`.
-
 A TypeScript client for the [Apache Arrow Flight protocol](https://arrow.apache.org/docs/format/Flight.html), built on `apache-arrow`, `nice-grpc`, and the official Flight protobuf contract.
 
 The package provides a streaming Node.js API for Flight discovery, schemas, `DoGet`, `DoPut`, and actions. Arrow IPC framing and generated protobuf values remain internal to the high-level API.
