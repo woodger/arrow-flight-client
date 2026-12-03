@@ -144,7 +144,7 @@ The API boundaries and intentional limitations are described in the [public API 
 - `Handshake` and `DoExchange` currently require `FlightClient.raw` and the caller owns `DoExchange` Arrow IPC framing;
 - endpoint location routing is not automatic; `DoGet` uses the current client;
 - transport failures are currently exposed as `nice-grpc` errors;
-- The live interoperability suite currently targets PyArrow 24 on Linux, not a multi-version server compatibility matrix.
+- The live interoperability suite currently targets PyArrow 26.0.1 on Linux, not a multi-version server compatibility matrix.
 
 ## Development
 
@@ -176,7 +176,7 @@ The generation command uses the compiled repository CLI, the pinned project-loca
 
 Tests run against compiled JavaScript, so run `npm run build` before `npm test` after changing TypeScript sources. Package publication invokes the build through `prepack`.
 
-The live Node-to-PyArrow suite is separate from the unit-test command. Install its pinned dependency in a virtual environment, build, and point the suite to that environment's Python interpreter:
+The live Node-to-PyArrow suite is separate from the unit-test command. Install its pinned dependency in a virtual environment with Python 3.11 or later. Build the project and point the suite to that environment's interpreter.
 
 ```sh
 PYARROW_VENV="$(mktemp -d)"

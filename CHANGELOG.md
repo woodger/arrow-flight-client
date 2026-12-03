@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Updated the npm package homepage to the [project website](https://woodger.org/arrow-flight-client).
+- Updated the locked npm dependencies and regenerated the Flight bindings with `protoc` 36.2.0 and `ts-proto` 2.23.11.
+- The generated Flight JSON codecs now serialize non-finite floating-point values as ProtoJSON strings.
+- Updated the live interoperability suite to PyArrow 26.0.1, which requires Python 3.11 or later.
 
 ### Removed
 
