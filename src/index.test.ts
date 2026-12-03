@@ -10,7 +10,7 @@
  * tests owned by exported modules.
  */
 
-import assert from 'node:assert/strict';
+import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import * as packageExports from './index';
 export type {

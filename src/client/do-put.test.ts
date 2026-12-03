@@ -1,5 +1,5 @@
 import { describe, test } from 'node:test';
-import assert from 'node:assert/strict';
+import { strict as assert } from 'node:assert';
 import { tableFromArrays } from 'apache-arrow';
 import type { Table } from 'apache-arrow';
 import { doPutTable } from './do-put';
