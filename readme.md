@@ -168,7 +168,7 @@ npm run build
 After changing the contract, regenerate the bindings and rebuild:
 
 ```sh
-npm run generate:proto
+npm run cli -- generate proto
 npm run build
 ```
 
@@ -183,7 +183,7 @@ PYARROW_VENV="$(mktemp -d)"
 python3 -m venv "$PYARROW_VENV"
 "$PYARROW_VENV/bin/python" -m pip install -r test/pyarrow/requirements.txt
 npm run build
-PYTHON="$PYARROW_VENV/bin/python" npm run test:pyarrow
+PYTHON="$PYARROW_VENV/bin/python" npm run cli -- test pyarrow
 ```
 
 The Flight protocol source is [`contracts/Flight.proto`](./contracts/Flight.proto). [`src/generated/Flight.ts`](https://github.com/woodger/arrow-flight-client/blob/0.0.18/src/generated/Flight.ts) is generated code and must not be edited manually. Release history is maintained in the [changelog](./CHANGELOG.md).

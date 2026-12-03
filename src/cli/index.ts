@@ -20,8 +20,8 @@ const projectRoot = resolve(__dirname, '../..');
 const requireFromCli = createRequire(__filename);
 const usage = [
   'Usage:',
-  '  node dist/cli/index.js generate proto',
-  '  node dist/cli/index.js test pyarrow'
+  '  npm run cli -- generate proto',
+  '  npm run cli -- test pyarrow'
 ].join('\n');
 
 async function runCli(args: readonly string[]): Promise<number> {
