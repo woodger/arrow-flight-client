@@ -14,8 +14,6 @@ This is a client library only. It does not implement an Arrow Flight server.
 - `apache-arrow@^21.1.0` as a direct peer dependency;
 - an Arrow Flight server for integration scenarios.
 
-Contributors need Node.js `^20.19.0 || >=22.12.0` because the development toolchain requires that range.
-
 ## Installation
 
 ```sh
@@ -155,6 +153,8 @@ The API boundaries and intentional limitations are described in the [public API 
 - The live interoperability suite currently targets PyArrow 24 on Linux, not a multi-version server compatibility matrix.
 
 ## Development
+
+The development toolchain requires Node.js `^20.19.0 || >=22.12.0`.
 
 Install the locked dependency tree with npm and run the repository checks:
 
