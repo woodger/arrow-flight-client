@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Updated the npm package homepage to the [project website](https://woodger.org/arrow-flight-client).
+
+### Removed
+
+- Removed bundled Russian and Simplified Chinese translations. Documentation in both languages is available on the project website.
+
 ## [0.0.18] - 2026-10-03
 
 ### Fixed

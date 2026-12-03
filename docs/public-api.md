@@ -1,6 +1,6 @@
 # Public API Design
 
-English | [Русский](ru/public-api.md) | [简体中文](zh/public-api.md)
+English | [Русский](https://woodger.org/ru/arrow-flight-client/reference) | [简体中文](https://woodger.org/zh/arrow-flight-client/reference)
 
 > Type: Design. This document records the boundary and stability decisions for the Node.js Arrow Flight client.
 

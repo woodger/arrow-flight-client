@@ -1,6 +1,6 @@
 # Authentication Guide
 
-English | [Русский](../ru/guides/authentication.md) | [简体中文](../zh/guides/authentication.md)
+English | [Русский](https://woodger.org/ru/arrow-flight-client/examples/authentication) | [简体中文](https://woodger.org/zh/arrow-flight-client/examples/authentication)
 
 This guide contains code snippets for configuring authentication with a Flight server listening on `localhost:8815`. See the [main guides index](./index.md) for discovery, downloads, streaming, and uploads.
 
