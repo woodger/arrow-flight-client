@@ -8,12 +8,6 @@ The package provides a streaming Node.js API for Flight discovery, schemas, `DoG
 
 This is a client library only. It does not implement an Arrow Flight server.
 
-## Requirements
-
-- Node.js `>=16.9.0` for package consumers;
-- `apache-arrow@^21.1.0` as a direct peer dependency;
-- an Arrow Flight server for integration scenarios.
-
 ## Installation
 
 ```sh
