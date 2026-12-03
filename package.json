@@ -1,6 +1,6 @@
 {
   "name": "arrow-flight-client",
-  "version": "0.0.18",
+  "version": "0.0.19",
   "description": "Apache Arrow Flight Client for Node.js",
   "keywords": [
     "apache-arrow",
