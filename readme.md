@@ -1,6 +1,6 @@
 # Apache Arrow Flight Client for Node.js
 
-[Project homepage](https://woodger.org/arrow-flight-client) | [Русский](https://woodger.org/ru/arrow-flight-client) | [简体中文](https://woodger.org/zh/arrow-flight-client)
+[Project homepage](https://woodger.org/arrow-flight-client)
 
 [![npm version](https://img.shields.io/npm/v/arrow-flight-client.svg)](https://www.npmjs.com/package/arrow-flight-client) [![node](https://img.shields.io/node/v/arrow-flight-client.svg)](https://www.npmjs.com/package/arrow-flight-client) [![types](https://img.shields.io/npm/types/arrow-flight-client.svg)](https://www.npmjs.com/package/arrow-flight-client) [![license](https://img.shields.io/npm/l/arrow-flight-client.svg)](LICENSE)
 

@@ -1,7 +1,5 @@
 # Guides
 
-English | [Русский](https://woodger.org/ru/arrow-flight-client/examples) | [简体中文](https://woodger.org/zh/arrow-flight-client/examples)
-
 These consumer guides explain common `arrow-flight-client` scenarios with copyable TypeScript snippets. They are documentation, not self-contained runnable example projects. The snippets assume an Arrow Flight server listening on `localhost:8815`.
 
 Install the client and its required Arrow peer dependency:
